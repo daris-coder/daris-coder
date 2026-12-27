@@ -1,0 +1,69 @@
+name: Metrics
+
+on:
+  schedule:
+    # Jalan otomatis setiap hari pukul 00:00 UTC (07:00 WIB)
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  github-metrics:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Generate GitHub Metrics SVG
+        uses: lowlighter/metrics@latest
+        with:
+          # Classic PAT tanpa scope (hanya baca data publik)
+          token: ${{ secrets.METRICS_TOKEN }}
+          # Token bawaan GitHub Actions untuk commit assets/metrics.svg (butuh permissions.contents: write)
+          committer_token: ${{ secrets.GITHUB_TOKEN }}
+          committer_message: "chore(metrics): update ${filename} [skip ci]"
+
+          # Tampilan & Output
+          user: daris-coder
+          template: classic
+          filename: assets/metrics.svg
+          config_display: large
+          config_timezone: Asia/Jakarta
+          output_action: commit
+          output_condition: data-changed
+
+          # Pengecualian repo pribadi/privat (otomatis diwarisi oleh habits, languages, & lines)
+          repositories_skipped: |
+            personal-profile
+            quant-office-trading
+            quant-free-agent
+
+          # Panel Inti: Base
+          base: header, activity, community, repositories, metadata
+
+          # Panel: Coding Habits (facts + charts)
+          plugin_habits: yes
+          plugin_habits_from: 200
+          plugin_habits_days: 30
+          plugin_habits_facts: yes
+          plugin_habits_charts: yes
+          plugin_habits_charts_type: classic
+
+          # Panel: Isometric Commit Calendar (half-year)
+          plugin_isocalendar: yes
+          plugin_isocalendar_duration: half-year
+
+          # Panel: Languages (most-used dengan bytes-size & percentage)
+          plugin_languages: yes
+          plugin_languages_sections: most-used
+          plugin_languages_details: bytes-size, percentage
+          plugin_languages_limit: 8
+
+          # Panel: Starred Topics (mode icons)
+          plugin_topics: yes
+          plugin_topics_mode: icons
+          plugin_topics_sort: stars
+          plugin_topics_limit: 15
+
+          # Panel: Lines of Code Changed (ringkas di bagian base.repositories)
+          plugin_lines: yes
+          plugin_lines_sections: base
+          plugin_lines_delay: 5
