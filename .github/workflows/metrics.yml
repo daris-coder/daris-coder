@@ -29,8 +29,10 @@ jobs:
           config_timezone: Asia/Jakarta
           output_action: commit
           output_condition: data-changed
+          # Gagalkan workflow jika ada plugin error agar tidak merender kotak error ke profil publik
+          plugins_errors_fatal: yes
 
-          # Pengecualian repo pribadi/privat (otomatis diwarisi oleh habits, languages, & lines)
+          # Pengecualian repo pribadi/privat (otomatis diwarisi oleh languages & lines)
           repositories_skipped: |
             personal-profile
             quant-office-trading
@@ -39,17 +41,9 @@ jobs:
           # Panel Inti: Base
           base: header, activity, community, repositories, metadata
 
-          # Panel: Coding Habits (facts + charts)
-          plugin_habits: yes
-          plugin_habits_from: 200
-          plugin_habits_days: 30
-          plugin_habits_facts: yes
-          plugin_habits_charts: yes
-          plugin_habits_charts_type: classic
-
-          # Panel: Isometric Commit Calendar (half-year)
+          # Panel: Isometric Commit Calendar (full-year)
           plugin_isocalendar: yes
-          plugin_isocalendar_duration: half-year
+          plugin_isocalendar_duration: full-year
 
           # Panel: Languages (most-used dengan bytes-size & percentage)
           plugin_languages: yes
